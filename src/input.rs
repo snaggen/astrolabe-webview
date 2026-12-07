@@ -128,10 +128,15 @@ pub(crate) fn kinetic_scroll_event(dx: f64, dy: f64, pos: WebViewPoint) -> Input
 /// Converts an iced keyboard event to a Servo [`InputEvent`].
 ///
 /// Returns `None` for `ModifiersChanged`, which Servo does not handle directly.
+///
+/// Servo gets iced's `modified_key`, the key as the layout produces it with
+/// Shift and AltGr applied, which is what the DOM's `KeyboardEvent.key` holds
+/// and what Servo types into a field. iced's `key` ignores the modifiers, so
+/// Shift+2 would arrive as "2" instead of "@" or "\"".
 pub(crate) fn keyboard_event_to_servo(event: &keyboard::Event) -> Option<InputEvent> {
     match event {
         keyboard::Event::KeyPressed {
-            key,
+            modified_key: key,
             physical_key,
             location,
             modifiers,
@@ -147,7 +152,7 @@ pub(crate) fn keyboard_event_to_servo(event: &keyboard::Event) -> Option<InputEv
             false,
         ))),
         keyboard::Event::KeyReleased {
-            key,
+            modified_key: key,
             physical_key,
             location,
             modifiers,
@@ -428,5 +433,34 @@ mod tests {
             panic!("wrong variant")
         };
         assert!(ke.event.modifiers.contains(servo::Modifiers::SHIFT));
+    }
+
+    /// Regression: Shift+2 typed "2" in forms, because the key without its
+    /// modifiers was sent instead of the one the layout produces.
+    #[test]
+    fn shifted_key_is_sent_as_the_layout_produces_it() {
+        let press = keyboard::Event::KeyPressed {
+            key: keyboard::Key::Character("2".into()),
+            modified_key: keyboard::Key::Character("@".into()),
+            physical_key: keyboard::key::Physical::Code(keyboard::key::Code::Digit2),
+            location: keyboard::Location::Standard,
+            modifiers: keyboard::Modifiers::SHIFT,
+            text: Some("@".into()),
+            repeat: false,
+        };
+        let release = keyboard::Event::KeyReleased {
+            key: keyboard::Key::Character("2".into()),
+            modified_key: keyboard::Key::Character("@".into()),
+            physical_key: keyboard::key::Physical::Code(keyboard::key::Code::Digit2),
+            location: keyboard::Location::Standard,
+            modifiers: keyboard::Modifiers::SHIFT,
+        };
+        for event in [press, release] {
+            let Some(InputEvent::Keyboard(ke)) = keyboard_event_to_servo(&event) else {
+                panic!("expected a keyboard event")
+            };
+            assert_eq!(ke.event.key, servo::Key::Character("@".to_string()));
+            assert_eq!(ke.event.code, servo::Code::Digit2);
+        }
     }
 }
