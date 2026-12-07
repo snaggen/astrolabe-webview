@@ -126,8 +126,10 @@ fn engine(
         #[cfg(feature = "webdriver")]
         WEBDRIVER_PREFERENCES.with(|cell| *cell.borrow_mut() = Some(preferences.clone()));
 
+        // Without a profile directory Servo keeps cookies, storage and caches
+        // in temporary directories that it removes when it shuts down.
         let opts = Opts {
-            config_dir: PROFILE_DIR.with(|d| d.borrow().clone()),
+            storage_directory: PROFILE_DIR.with(|d| d.borrow().clone()),
             ..Default::default()
         };
         let servo = ServoBuilder::default()
@@ -279,8 +281,8 @@ pub struct WebFonts {
     pub serif: String,
     pub sans_serif: String,
     pub monospace: String,
-    pub default_size: i64,
-    pub monospace_size: i64,
+    pub default_size: u64,
+    pub monospace_size: u64,
 }
 
 impl Default for WebFonts {
@@ -347,10 +349,10 @@ fn apply_web_fonts(fonts: &WebFonts) {
         servo.set_preference("fonts_serif", PrefValue::Str(fonts.serif.clone()));
         servo.set_preference("fonts_sans_serif", PrefValue::Str(fonts.sans_serif.clone()));
         servo.set_preference("fonts_monospace", PrefValue::Str(fonts.monospace.clone()));
-        servo.set_preference("fonts_default_size", PrefValue::Int(fonts.default_size));
+        servo.set_preference("fonts_default_size", PrefValue::UInt(fonts.default_size));
         servo.set_preference(
             "fonts_default_monospace_size",
-            PrefValue::Int(fonts.monospace_size),
+            PrefValue::UInt(fonts.monospace_size),
         );
     });
 }

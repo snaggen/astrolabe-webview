@@ -104,7 +104,9 @@ fn scroll_to_wheel(delta: &mouse::ScrollDelta, point: WebViewPoint) -> InputEven
             mode: WheelMode::DeltaPixel,
         },
     };
-    InputEvent::Wheel(WheelEvent::new(wheel_delta, point))
+    // No modifiers: Servo would turn a vertical scroll with Shift held into a
+    // horizontal one, and the mouse event does not carry the keyboard state.
+    InputEvent::Wheel(WheelEvent::new(wheel_delta, point, KtModifiers::empty()))
 }
 
 /// Creates a [`InputEvent::Wheel`] for kinetic (momentum) scroll continuation.
@@ -118,7 +120,7 @@ pub(crate) fn kinetic_scroll_event(dx: f64, dy: f64, pos: WebViewPoint) -> Input
         z: 0.0,
         mode: WheelMode::DeltaPixel,
     };
-    InputEvent::Wheel(WheelEvent::new(delta, pos))
+    InputEvent::Wheel(WheelEvent::new(delta, pos, KtModifiers::empty()))
 }
 
 // ── Keyboard ──────────────────────────────────────────────────────────────────
