@@ -129,7 +129,7 @@ fn engine(
         // Without a profile directory Servo keeps cookies, storage and caches
         // in temporary directories that it removes when it shuts down.
         let opts = Opts {
-            storage_directory: PROFILE_DIR.with(|d| d.borrow().clone()),
+            config_dir: PROFILE_DIR.with(|d| d.borrow().clone()),
             ..Default::default()
         };
         let servo = ServoBuilder::default()
