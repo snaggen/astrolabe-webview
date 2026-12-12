@@ -17,8 +17,12 @@ use servo::{PrefValue, Preferences};
 pub enum ExperimentalFeature {
     /// `document.adoptedStyleSheets` (constructable stylesheets).
     AdoptedStyleSheets,
+    /// CSS `aspect-ratio` on boxes other than images and other replaced elements.
+    AspectRatio,
     /// `navigator.clipboard.readText()` / `writeText()` (Servo lacks `read()` / `write()`).
     AsyncClipboard,
+    /// CSS `backdrop-filter`.
+    BackdropFilter,
     /// `canvas.captureStream()` from the Media Capture and Streams API.
     CanvasCapture,
     /// CSS container queries.
@@ -72,13 +76,17 @@ pub enum ExperimentalFeature {
     WebGl2,
     /// WebGPU (`navigator.gpu`).
     WebGpu,
+    /// CSS `-webkit-text-fill-color`, often used for gradient text.
+    WebkitTextFillColor,
 }
 
 impl ExperimentalFeature {
     /// Every feature.
     pub const ALL: &'static [ExperimentalFeature] = &[
         ExperimentalFeature::AdoptedStyleSheets,
+        ExperimentalFeature::AspectRatio,
         ExperimentalFeature::AsyncClipboard,
+        ExperimentalFeature::BackdropFilter,
         ExperimentalFeature::CanvasCapture,
         ExperimentalFeature::ContainerQueries,
         ExperimentalFeature::ContainerTiming,
@@ -105,6 +113,7 @@ impl ExperimentalFeature {
         ExperimentalFeature::WebAnimations,
         ExperimentalFeature::WebGl2,
         ExperimentalFeature::WebGpu,
+        ExperimentalFeature::WebkitTextFillColor,
     ];
 
     /// The Servo preference that switches this feature on, or for a Stylo
@@ -122,7 +131,9 @@ impl ExperimentalFeature {
     pub fn pref_name(self) -> &'static str {
         match self {
             ExperimentalFeature::AdoptedStyleSheets => "dom_adoptedstylesheet_enabled",
+            ExperimentalFeature::AspectRatio => "layout_css_aspect_ratio_enabled",
             ExperimentalFeature::AsyncClipboard => "dom_async_clipboard_enabled",
+            ExperimentalFeature::BackdropFilter => "layout_css_backdrop_filter_enabled",
             ExperimentalFeature::CanvasCapture => "dom_canvas_capture_enabled",
             ExperimentalFeature::ContainerQueries => "layout_css_container_queries_enabled",
             ExperimentalFeature::ContainerTiming => "container_timing_enabled",
@@ -149,6 +160,7 @@ impl ExperimentalFeature {
             ExperimentalFeature::WebAnimations => "dom_web_animations_enabled",
             ExperimentalFeature::WebGl2 => "dom_webgl2_enabled",
             ExperimentalFeature::WebGpu => "dom_webgpu_enabled",
+            ExperimentalFeature::WebkitTextFillColor => "layout_css_webkit_text_fill_color_enabled",
         }
     }
 
