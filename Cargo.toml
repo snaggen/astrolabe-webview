@@ -20,7 +20,9 @@ license = "EUPL-1.2"
 # webgpu matches servoshell. vello (GPU canvas) is left out, as in servoshell:
 # canvas then uses vello_cpu, and servo-canvas 0.8.0 does not build with it.
 # Since 0.9 text shaping is a feature too; harfrust is servoshell's default.
-servo = { version = "0.9", default-features = false, features = ["js_jit", "baked-in-resources", "media-gstreamer", "bluetooth", "native-bluetooth", "clipboard", "devtools", "webgl", "webgpu", "subtlecrypto", "brotli-compression-stream", "harfrust"] }
+# geolocation adds Servo's GeoClue backend (D-Bus); without it every position
+# request fails as unavailable.
+servo = { version = "0.9", default-features = false, features = ["js_jit", "baked-in-resources", "media-gstreamer", "bluetooth", "native-bluetooth", "clipboard", "devtools", "webgl", "webgpu", "subtlecrypto", "brotli-compression-stream", "harfrust", "geolocation"] }
 # Stylo's own feature switches. Servo forwards only some of them from its
 # Preferences; :has() is not among them. Must be the version servo uses.
 stylo_static_prefs = "0.25"

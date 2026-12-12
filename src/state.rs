@@ -179,15 +179,14 @@ fn engine_preferences(use_gl_media: bool) -> Preferences {
         // Permission-gated DOM APIs are off by default in Servo. Only enable
         // those that actually route through the embedder's permission prompt
         // (`EmbedderMsg::PromptPermission`): notifications, persistent storage,
-        // and `navigator.permissions.request()`. Other features are
-        // deliberately left off: Servo's getUserMedia grants camera/microphone
-        // WITHOUT any prompt (a privacy hole), geolocation's prompt step is
-        // unimplemented (it hangs), and Bluetooth is gated by a Cargo feature
-        // that is not built in. Re-enable each here once Servo wires it to the
-        // permission prompt.
+        // `navigator.permissions.request()` and geolocation (positions come
+        // from GeoClue, built with the `geolocation` Cargo feature).
+        // getUserMedia is left to the embedder below: Servo grants
+        // camera/microphone WITHOUT any prompt (a privacy hole).
         dom_notification_enabled: true,
         dom_permissions_enabled: true,
         dom_storage_manager_api_enabled: true,
+        dom_geolocation_enabled: true,
         // Bluetooth routes through the embedder's device-selection dialog
         // (built with the `bluetooth` Cargo feature).
         dom_bluetooth_enabled: true,

@@ -1,10 +1,9 @@
 //! Web-platform features that Servo ships but leaves off by default.
 //!
-//! Every preference Servo 0.8 marks as a feature and leaves off, except those
+//! Every preference Servo 0.9 marks as a feature and leaves off, except those
 //! the crate decides itself: the permission-gated APIs [`crate::start_engine`]
-//! always enables, WebRTC (see [`crate::set_camera_microphone_enabled`]),
-//! geolocation (its permission prompt is unimplemented and hangs) and WebXR
-//! layers (WebXR is not built in).
+//! always enables, WebRTC (see [`crate::set_camera_microphone_enabled`]) and
+//! WebXR layers (WebXR is not built in).
 //!
 //! One feature, [`ExperimentalFeature::HasSelector`], is a switch in Stylo that
 //! Servo does not expose as a preference; it is set in Stylo directly.

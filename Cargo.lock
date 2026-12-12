@@ -9042,6 +9042,7 @@ dependencies = [
  "dpi 0.1.2 (registry+https://github.com/rust-lang/crates.io-index)",
  "env_logger",
  "euclid",
+ "futures",
  "gaol",
  "gstreamer",
  "http",
@@ -9096,6 +9097,7 @@ dependencies = [
  "url",
  "webrender",
  "webrender_api",
+ "zbus 5.19.0",
 ]
 
 [[package]]
